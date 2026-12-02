@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제로아워 Zero Hour — 유럽 축구 데이터 리서치</title>
+<meta name="description" content="제로아워는 유럽 주요 리그의 경기 전 공개 데이터를 구조화하는 축구 데이터 리서치 채널입니다. 공식 결장자, 예상 선발, 전술 매치업, 최근 득실과 xG 흐름을 한 장에 정리합니다.">
+<meta name="theme-color" content="#1A1A1D">
+<meta property="og:type" content="website">
+<meta property="og:title" content="제로아워 Zero Hour — 유럽 축구 데이터 리서치">
+<meta property="og:description" content="킥오프 전 마지막 확인. 결장·흐름·리스크를 한 화면에, 틀리면 먼저 말합니다.">
+<meta property="og:locale" content="ko_KR">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231A1A1D'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23F5F2EB' stroke-width='2' opacity='.5'/%3E%3Cpath d='M32 32V12' stroke='%23C8A253' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M32 32l-9 5' stroke='%23F5F2EB' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='12' r='3' fill='%23D2483F'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#1A1A1D;
+  --bg-2:#202024;
+  --bg-3:#26262B;
+  --brass:#C8A253;
+  --brass-dim:rgba(200,162,83,.34);
+  --brass-faint:rgba(200,162,83,.12);
+  --ivory:#F5F2EB;
+  --muted:#B4B0A6;
+  --muted-2:#8C887E;
+  --line:rgba(245,242,235,.12);
+  --red:#D2483F;
+  --amber:#D9A441;
+  --grey:#8C8C90;
+  --max:1080px;
+  --serif:"Nanum Myeongjo","Noto Serif KR","Songti SC",Georgia,"Times New Roman",serif;
+  --sans:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:hidden}
+body{
+  margin:0;background:var(--bg);color:var(--ivory);overflow-x:hidden;
+  font-family:var(--sans);font-size:17px;line-height:1.72;
+  -webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word;
+}
+a{color:inherit}
+.skip{position:absolute;left:-9999px;top:0;background:var(--brass);color:#141416;padding:10px 16px;z-index:100}
+.skip:focus{left:12px;top:12px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+@media(max-width:640px){.wrap{padding:0 18px}}
+
+/* header */
+header{
+  position:sticky;top:0;z-index:50;background:rgba(26,26,29,.92);
+  backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid var(--line);
+}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:18px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:0 0 auto}
+.brand svg{width:26px;height:26px;display:block}
+.brand b{font-family:var(--serif);font-weight:600;letter-spacing:.14em;font-size:15px}
+.brand span{color:var(--muted-2);font-size:11px;letter-spacing:.18em;text-transform:uppercase;display:none}
+@media(min-width:720px){.brand span{display:inline}}
+.nav nav{min-width:0;overflow:hidden}
+.nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:13.5px;letter-spacing:.02em;overflow-x:auto;scrollbar-width:none;min-width:0}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a{text-decoration:none;color:var(--muted);white-space:nowrap;padding:4px 0;border-bottom:1px solid transparent}
+.nav a:hover,.nav a:focus-visible{color:var(--ivory);border-bottom-color:var(--brass)}
+.nav ul a{color:var(--muted)}
+@media(max-width:520px){.nav{gap:10px}.nav ul{gap:16px;font-size:12.5px}}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero::before{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(1100px 420px at 82% -10%,rgba(200,162,83,.16),transparent 62%),
+    radial-gradient(700px 340px at 8% 108%,rgba(200,162,83,.07),transparent 66%);
+  pointer-events:none;
+}
+.hero-inner{position:relative;padding:88px 0 64px}
+.eyebrow{display:flex;align-items:center;gap:12px;font-size:11.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--brass)}
+.eyebrow::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--brass-dim),transparent)}
+h1{
+  font-family:var(--serif);font-weight:600;font-size:clamp(46px,9vw,84px);
+  line-height:1.02;letter-spacing:.02em;margin:26px 0 0;
+}
+h1 small{display:block;font-family:var(--sans);font-size:clamp(11px,2.2vw,13px);letter-spacing:.42em;color:var(--muted-2);margin-top:16px;text-transform:uppercase;font-weight:400}
+.claim{font-family:var(--serif);font-size:clamp(21px,3.6vw,30px);line-height:1.5;margin:30px 0 0;max-width:20em}
+.claim em{font-style:normal;color:var(--brass)}
+.lede{color:var(--muted);max-width:38em;margin:20px 0 0;font-size:16px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.btn{
+  display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-size:14px;letter-spacing:.02em;
+  padding:13px 22px;border:1px solid var(--brass-dim);border-radius:2px;color:var(--ivory);
+  transition:background .18s,border-color .18s,color .18s;
+}
+.btn:hover,.btn:focus-visible{background:var(--brass-faint);border-color:var(--brass)}
+.btn.primary{background:var(--brass);border-color:var(--brass);color:#17171A;font-weight:600}
+.btn.primary:hover,.btn.primary:focus-visible{background:#D6B266}
+.btn svg{width:13px;height:13px}
+.strip{
+  position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.strip div{background:var(--bg);padding:18px 24px}
+.strip dt{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass);margin-bottom:6px}
+.strip dd{margin:0;font-size:13.5px;color:var(--muted)}
+.strip b{color:var(--ivory);font-weight:600}
+@media(max-width:760px){
+  .hero-inner{padding:64px 0 46px}
+  .strip{grid-template-columns:1fr}
+  .strip div{padding:14px 18px;border-bottom:1px solid var(--line)}
+  .strip div:last-child{border-bottom:0}
+}
+
+/* sections */
+section{padding:82px 0;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+.sec-head{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin-bottom:34px}
+.sec-num{font-size:11px;letter-spacing:.24em;color:var(--brass);font-variant-numeric:tabular-nums}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(27px,4.2vw,38px);line-height:1.28;margin:0;letter-spacing:.01em}
+.sec-sub{color:var(--muted);max-width:44em;margin:14px 0 0;font-size:15.5px}
+@media(max-width:640px){section{padding:58px 0}}
+
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:38px}
+@media(max-width:860px){.grid3{grid-template-columns:1fr}}
+.card{
+  background:linear-gradient(180deg,var(--bg-2),rgba(32,32,36,.55));
+  border:1px solid var(--line);padding:26px 24px;border-radius:3px;
+}
+.card h3{font-family:var(--serif);font-size:18px;margin:0 0 12px;font-weight:600;letter-spacing:.02em;display:flex;align-items:center;gap:9px}
+.card h3 .dot{width:7px;height:7px;border-radius:50%;background:var(--brass);flex:0 0 auto}
+.card p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.75}
+.card p+p{margin-top:10px}
+
+/* series */
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:38px;align-items:stretch}
+@media(max-width:860px){.tiers{grid-template-columns:1fr}}
+.tier{display:flex;flex-direction:column;border:1px solid var(--line);background:var(--bg-2);border-radius:3px;overflow:hidden}
+.tier.feature{border-color:var(--brass-dim);background:linear-gradient(180deg,rgba(200,162,83,.10),rgba(32,32,36,.7))}
+.tier-head{padding:22px 24px 18px;border-bottom:1px solid var(--line)}
+.tier-tag{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}
+.tier h3{font-family:var(--serif);font-size:23px;margin:8px 0 4px;font-weight:600}
+.tier .price{font-size:12.5px;color:var(--muted-2);letter-spacing:.04em}
+.tier ul{list-style:none;margin:0;padding:20px 24px 26px;font-size:14px;color:var(--muted);line-height:1.85}
+.tier li{position:relative;padding-left:16px}
+.tier li::before{content:"";position:absolute;left:0;top:.72em;width:6px;height:1px;background:var(--brass-dim)}
+.tier li strong{color:var(--ivory);font-weight:600}
+.tier .foot{margin-top:auto;padding:14px 24px;border-top:1px solid var(--line);font-size:12px;color:var(--muted-2)}
+.note{font-size:12.5px;color:var(--muted-2);margin-top:18px}
+
+/* table */
+.table-wrap{margin-top:30px;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:14px}
+caption{text-align:left;padding:16px 20px 14px;color:var(--muted);font-size:13px;border-bottom:1px solid var(--line);background:var(--bg-2)}
+th,td{padding:14px 20px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);font-weight:600;background:rgba(200,162,83,.05);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td strong{color:var(--ivory);font-weight:600}
+td span.mut{color:var(--muted-2);font-size:12.5px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px){
+  .table-wrap{border:0}
+  table,thead,tbody,tr,td,th{display:block;width:100%}
+  thead{display:none}
+  tbody tr{border:1px solid var(--line);border-radius:3px;margin-bottom:10px;background:var(--bg-2);overflow:hidden}
+  tbody tr:last-child{margin-bottom:0}
+  td{border-bottom:1px solid var(--line);padding:11px 16px 11px 16px;display:grid;grid-template-columns:7.2em 1fr;gap:10px;font-size:13.5px}
+  tbody tr td:last-child{border-bottom:0}
+  td::before{content:attr(data-label);color:var(--muted-2);font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding-top:2px}
+  caption{display:block;width:100%;border:1px solid var(--line);border-radius:3px;margin-bottom:10px;background:var(--bg-2);padding:14px 16px}
+}
+
+/* report */
+.report{
+  margin-top:28px;border:1px solid var(--line);border-radius:3px;
+  background:linear-gradient(180deg,var(--bg-2),rgba(26,26,29,.6));overflow:hidden;
+}
+.report:first-of-type{margin-top:28px}
+.rep-head{padding:30px 30px 24px;border-bottom:1px solid var(--line)}
+@media(max-width:640px){.rep-head{padding:24px 18px 20px}}
+.rep-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2)}
+.rep-comp{color:var(--brass)}
+.rep-head h3{font-family:var(--serif);font-size:clamp(22px,3.6vw,29px);margin:14px 0 0;font-weight:600;line-height:1.34}
+.rep-head h3 .vs{color:var(--muted-2);font-size:.62em;letter-spacing:.18em;margin:0 .45em;vertical-align:.12em}
+.rep-meta{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rep-sum{margin:18px 0 0;font-size:15px;color:#DAD6CB;line-height:1.8;max-width:46em}
+.grade{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);padding:4px 11px;border-radius:99px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.grade i{width:7px;height:7px;border-radius:50%;display:block}
+.g-red i{background:var(--red)}.g-amber i{background:var(--amber)}.g-grey i{background:var(--grey)}
+.rep-body{padding:6px 30px 30px}
+@media(max-width:640px){.rep-body{padding:4px 18px 22px}}
+.part{margin-top:28px}
+.part-label{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass);margin:0 0 16px}
+.part-label::after{content:"";flex:1;height:1px;background:var(--line)}
+.part.morning .part-label{color:var(--muted)}
+.part h4{font-family:var(--serif);font-size:17px;margin:22px 0 8px;font-weight:600;letter-spacing:.01em}
+.part p{margin:0 0 10px;color:#D6D2C8;font-size:14.5px;line-height:1.8}
+.part ul{margin:12px 0 0;padding:0;list-style:none;font-size:14.5px;color:#D6D2C8}
+.part ul li{position:relative;padding-left:20px;margin-bottom:10px;line-height:1.78}
+.part ul li::before{content:"";position:absolute;left:1px;top:.78em;width:5px;height:5px;background:var(--brass);opacity:.75;border-radius:1px}
+.part ul li b{color:var(--ivory);font-weight:600}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:18px}
+@media(max-width:560px){.kv{grid-template-columns:1fr}}
+.kv div{background:var(--bg);padding:14px 16px}
+.kv dt{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2);margin-bottom:5px}
+.kv dd{margin:0;font-size:14px;font-variant-numeric:tabular-nums}
+.score{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 0 6px}
+.score b{font-family:var(--serif);font-size:34px;line-height:1;letter-spacing:.02em}
+.score span{font-size:12.5px;color:var(--muted);letter-spacing:.08em}
+.goals{margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.goals b{color:var(--ivory);font-weight:600;font-variant-numeric:tabular-nums}
+.src{font-size:12px;color:var(--muted-2);margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);line-height:1.7}
+.thinking{margin-top:26px;border-left:2px solid var(--brass);padding:14px 0 14px 18px;color:#DAD6CB;font-size:14.5px;line-height:1.8}
+.thinking span{display:block;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass);margin-bottom:7px}
+
+/* principles */
+.principles{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:34px}
+@media(max-width:760px){.principles{grid-template-columns:1fr}}
+.principles article{background:var(--bg);padding:26px 26px 28px}
+.principles h3{font-family:var(--serif);font-size:17px;margin:0 0 10px;font-weight:600}
+.principles p{margin:0;color:var(--muted);font-size:14px;line-height:1.8}
+
+/* closing */
+.closing{background:linear-gradient(180deg,rgba(200,162,83,.09),transparent 70%)}
+.closing h2{max-width:20em}
+.closing p{color:var(--muted);max-width:40em}
+.facts{display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:26px;font-size:13.5px;color:var(--muted)}
+.facts b{color:var(--ivory);font-weight:600}
+
+footer{padding:44px 0 56px;color:var(--muted-2);font-size:12.5px;line-height:1.8}
+footer .fbrand{display:flex;align-items:center;gap:10px;margin-bottom:18px;color:var(--muted)}
+footer .fbrand b{font-family:var(--serif);letter-spacing:.16em;color:var(--ivory)}
+.disclaimer{border:1px solid var(--line);padding:16px 18px;border-radius:3px;max-width:62em;margin-bottom:18px}
+@media print{
+  body{background:#fff;color:#111}
+  header,.cta,.strip{display:none}
+  section{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 바로 가기</a>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="제로아워 홈">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="22" fill="none" stroke="#F5F2EB" stroke-width="2" opacity=".45"/>
+        <path d="M32 32V12" stroke="#C8A253" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M32 32l-9 5" stroke="#F5F2EB" stroke-width="3.4" stroke-linecap="round"/>
+        <circle cx="32" cy="12" r="3.2" fill="#D2483F"/>
+      </svg>
+      <b>ZERO HOUR</b><span>Football Data Research</span>
+    </a>
+    <nav aria-label="주요 섹션">
+      <ul>
+        <li><a href="#intro">채널 소개</a></li>
+        <li><a href="#series">연재 체계</a></li>
+        <li><a href="#samples">샘플 리포트</a></li>
+        <li><a href="#principles">데이터 원칙</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<div id="top"></div>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero-inner">
+    <p class="eyebrow">Zero Hour · European Football Research</p>
+    <h1 id="hero-title">제로아워<small>Zero Hour</small></h1>
+    <p class="claim">킥오프 전 마지막 확인.<br>결장·흐름·리스크를 한 화면에, <em>틀리면 먼저</em> 말합니다.</p>
+    <p class="lede">제로아워는 유럽 주요 리그의 경기 전 공개 데이터를 구조화하는 축구 데이터 리서치 채널입니다. 부상·징계 결장자, 예상 선발, 전술 매치업, 최근 득실과 xG 흐름을 한 장에 정리합니다. 결과를 맞히는 채널이 아니라, 확인할 것을 확인하게 하는 채널입니다.</p>
+    <div class="cta">
+      <a class="btn primary" href="#samples">샘플 리포트 3편 읽기
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a class="btn" href="#series">연재 체계 보기</a>
+    </div>
+  </div>
+  <dl class="strip">
+    <div><dt>발행</dt><dd><b>주말 19:30 · 평일 20:30</b> KST 정시</dd></div>
+    <div><dt>복기</dt><dd>다음 날 <b>08:30</b> 아침 리캡 · 매주 월 <b>10:30</b> 성적표(무료)</dd></div>
+    <div><dt>범위</dt><dd>유럽 주요 리그 <b>선별 25~30경기</b> · 결장·전술·흐름</dd></div>
+  </dl>
+</section>
+
+<section id="intro" aria-labelledby="intro-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">01</span>
+      <div>
+        <h2 id="intro-title">경기 전 10분을 1분으로</h2>
+        <p class="sec-sub">킥오프를 앞두고 확인할 것은 많고, 남은 시간은 없습니다. 구단 공식 발표와 리그 기록, 현지 보도는 서로 다른 말을 합니다. 제로아워는 그 셋을 대조해 <b>확인된 것</b>과 <b>아직 아닌 것</b>을 나눠 적습니다.</p>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <article class="card">
+        <h3><span class="dot" aria-hidden="true"></span>다루는 것</h3>
+        <p>공식 결장·징계 명단과 확인 시각, 예상 선발과 그 근거, 전술 매치업, 최근 5경기 득실, xG 흐름, 세트피스 지표.</p>
+        <p>경기마다 같은 항목을 같은 순서로 놓습니다. 읽는 사람이 매번 구조를 다시 익히지 않아도 되도록.</p>
+      </article>
+      <article class="card">
+        <h3><span class="dot" aria-hidden="true"></span>다루지 않는 것</h3>
+        <p>결과 예상, 특정 선택의 권유, 경기 중 실시간 중계, 확인되지 않은 이적설과 부상 추측.</p>
+        <p>제로아워는 킥오프 전과 다음 날 아침에만 말합니다. 그 사이에 끼어들지 않는 것도 약속입니다.</p>
+      </article>
+      <article class="card">
+        <h3><span class="dot" aria-hidden="true"></span>검증하는 방식</h3>
+        <p>구단 공식 → 리그·대회 공식 기록 → 현지 보도, 3단으로 대조합니다. 셋이 다르면 공식이 이깁니다.</p>
+        <p>모든 수치에 확인 시각을 붙이고, 확인되지 않은 값은 <b>미확인</b>으로 남깁니다. 틀린 판정은 다음 글에서 먼저 꺼냅니다.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="series" aria-labelledby="series-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">02</span>
+      <div>
+        <h2 id="series-title">세 단계로 읽습니다</h2>
+        <p class="sec-sub">같은 경기 데이터를 깊이에 따라 세 층으로 나눕니다. 무료 층에서 형식을 익히고, 필요한 만큼 내려가면 됩니다.</p>
+      </div>
+    </div>
+
+    <div class="tiers">
+      <article class="tier">
+        <div class="tier-head">
+          <p class="tier-tag">Tier 01</p>
+          <h3>관측</h3>
+          <p class="price">무료 공개</p>
+        </div>
+        <ul>
+          <li><strong>매일 아침 복기</strong> — 전날 가장 크게 틀린 판정 1건을 되짚는 리캡</li>
+          <li><strong>평일 사각지대 경보</strong> — 1경기 전문 공개</li>
+          <li><strong>주간 성적표</strong> — 매주 월 10:30, 지난주 판정과 교정 내역</li>
+          <li><strong>읽는 법 3분</strong> — 경보 등급과 표기 규칙 안내</li>
+        </ul>
+        <p class="foot">채널에 처음 들어왔을 때 가장 먼저 읽는 층입니다.</p>
+      </article>
+
+      <article class="tier feature">
+        <div class="tier-head">
+          <p class="tier-tag">Tier 02</p>
+          <h3>분석실</h3>
+          <p class="price">구독</p>
+        </div>
+        <ul>
+          <li><strong>관측 전체</strong> 포함</li>
+          <li><strong>주말 브리핑</strong> — 선별 25~30경기 전체표</li>
+          <li><strong>경기별 표</strong> — 결장·확인 시각·최근 득실·xG·경보 등급</li>
+          <li><strong>리그별 묶음</strong> — 같은 시간대 경기를 한 번에 비교</li>
+          <li><strong>세트피스·전환 지표</strong> — 표 아래 요약 3줄</li>
+        </ul>
+        <p class="foot">주말 라운드를 통째로 훑는 층입니다.</p>
+      </article>
+
+      <article class="tier">
+        <div class="tier-head">
+          <p class="tier-tag">Tier 03</p>
+          <h3>상황실</h3>
+          <p class="price">구독</p>
+        </div>
+        <ul>
+          <li><strong>분석실 전체</strong> 포함</li>
+          <li><strong>저녁 감시 예고</strong> — 선발 발표를 지켜볼 경기</li>
+          <li><strong>상황실 속보</strong> — 공식 선발·결장 변동 시에만</li>
+          <li><strong>새벽 분기표</strong> — 바뀌면 달라지는 판단, 안 바뀌면 결론</li>
+          <li><strong>08:30 아침 리캡</strong> · 요약 PNG·표</li>
+        </ul>
+        <p class="foot">자는 동안 바뀐 것을 아침에 정리해 받는 층입니다.</p>
+      </article>
+    </div>
+    <p class="note">티어 이름과 구성은 채널 화면 기준입니다. 가격과 세부 구성은 채널 개설 시점에 채널에서 확인하실 수 있습니다.</p>
+
+    <div class="table-wrap">
+      <table>
+        <caption>발행 시간표 (KST) — 발행 시각은 협상 대상이 아닙니다. 늦으면 가치가 0이기 때문입니다.</caption>
+        <thead>
+          <tr><th scope="col">시각</th><th scope="col">발행물</th><th scope="col">내용</th><th scope="col">공개 범위</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="시각"><strong class="num">주말 19:30</strong></td>
+            <td data-label="발행물">주말 브리핑</td>
+            <td data-label="내용">선별 25~30경기 전체표, 결장·흐름·경보 등급</td>
+            <td data-label="공개 범위">분석실 · 상황실</td>
+          </tr>
+          <tr>
+            <td data-label="시각"><strong class="num">평일 20:30</strong></td>
+            <td data-label="발행물">평일 브리핑</td>
+            <td data-label="내용">유럽 저녁 시간대 경기, 사각지대 경보 포함</td>
+            <td data-label="공개 범위">관측 · 분석실 · 상황실</td>
+          </tr>
+          <tr>
+            <td data-label="시각"><strong class="num">선발 발표 시</strong></td>
+            <td data-label="발행물">상황실 속보</td>
+            <td data-label="내용">공식 선발·결장이 예상과 다를 때만 발행</td>
+            <td data-label="공개 범위">상황실</td>
+          </tr>
+          <tr>
+            <td data-label="시각"><strong class="num">다음 날 08:30</strong></td>
+            <td data-label="발행물">아침 리캡</td>
+            <td data-label="내용">전날 판정 복기, 맞은 것보다 틀린 것을 먼저</td>
+            <td data-label="공개 범위">전 티어 (관측 포함)</td>
+          </tr>
+          <tr>
+            <td data-label="시각"><strong class="num">월요일 10:30</strong></td>
+            <td data-label="발행물">제로아워 성적표</td>
+            <td data-label="내용">지난주 경보와 실제 결과, 놓친 변수 1건</td>
+            <td data-label="공개 범위">무료</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="samples" aria-labelledby="samples-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">03</span>
+      <div>
+        <h2 id="samples-title">샘플 리포트 3편</h2>
+        <p class="sec-sub">2026년 11월 실제 경기를 소재로 브리핑 형식을 재구성한 샘플입니다. <b>경기 전 공개 자료로 쓴 부분</b>과 <b>경기 후 공식 기록으로 확인한 부분</b>을 나눠 표기했고, 집계처마다 수치가 다르면 범위와 기준을 함께 적었습니다. 세 편 모두 끝에 다음 날 아침 복기가 붙습니다.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <caption>샘플 3편 한눈에 — 소재가 된 2026년 11월 라운드</caption>
+        <thead>
+          <tr><th scope="col">#</th><th scope="col">경기</th><th scope="col">대회 · 일시 (KST)</th><th scope="col">경보</th><th scope="col">브리핑이 본 축</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="#">01</td>
+            <td data-label="경기"><strong>파리 생제르맹 vs AS 로마</strong></td>
+            <td data-label="대회 · 일시 (KST)">UCL 리그 페이즈 5차전 · 11/26 05:00</td>
+            <td data-label="경보"><span class="grade g-amber"><i aria-hidden="true"></i>황색</span></td>
+            <td data-label="브리핑이 본 축">측면 공백 vs 전환·큰 기회</td>
+          </tr>
+          <tr>
+            <td data-label="#">02</td>
+            <td data-label="경기"><strong>아스널 vs 맨체스터 시티</strong></td>
+            <td data-label="대회 · 일시 (KST)">EPL 12라운드 · 11/30 01:30</td>
+            <td data-label="경보"><span class="grade g-red"><i aria-hidden="true"></i>적색</span></td>
+            <td data-label="브리핑이 본 축">중원 전환 수비 vs 세트피스</td>
+          </tr>
+          <tr>
+            <td data-label="#">03</td>
+            <td data-label="경기"><strong>보루시아 도르트문트 vs 바이어 레버쿠젠</strong></td>
+            <td data-label="대회 · 일시 (KST)">분데스리가 11라운드 · 11/30 03:30</td>
+            <td data-label="경보"><span class="grade g-red"><i aria-hidden="true"></i>적색</span></td>
+            <td data-label="브리핑이 본 축">중원 체력 vs 세트피스·시크</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- REPORT 1 -->
+    <article class="report" id="report-1">
+      <div class="rep-head">
+        <div class="rep-top">
+          <span class="rep-comp">UEFA 챔피언스리그 · 리그 페이즈 5차전</span>
+          <span class="grade g-amber"><i aria-hidden="true"></i>경보 등급 · 황색</span>
+        </div>
+        <h3>파리 생제르맹 <span class="vs">VS</span> AS 로마</h3>
+        <div class="rep-meta">
+          <span>2026-11-26 05:00 KST</span>
+          <span>파르크 데 프랭스 (파리)</span>
+          <span>발행 2026-11-25 20:30</span>
+        </div>
+        <p class="rep-sum">보유 구단의 측면 두 자리가 비었고, 원정팀은 최근 원정에서 실점이 늘었습니다. 점유는 한쪽으로, 기회의 질은 반대쪽으로 기울 수 있는 경기입니다.</p>
+      </div>
+
+      <div class="rep-body">
+        <div class="part">
+          <p class="part-label">경기 전 확인된 것</p>
+
+          <h4>결장 · 불투명</h4>
+          <div class="table-wrap" style="margin-top:12px">
+            <table>
+              <thead>
+                <tr><th scope="col">팀</th><th scope="col">선수</th><th scope="col">사유</th><th scope="col">확인 시각</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-label="팀">PSG</td>
+                  <td data-label="선수"><strong>데지레 두에</strong></td>
+                  <td data-label="사유">오른 무릎 전방십자인대 파열. 11/21 니스전 부상, 수술 예정·시즌 아웃</td>
+                  <td data-label="확인 시각">구단 공식 발표 · 11/22</td>
+                </tr>
+                <tr>
+                  <td data-label="팀">PSG</td>
+                  <td data-label="선수"><strong>흐비차 크바라츠헬리아</strong></td>
+                  <td data-label="사유">오른 무릎 전방십자인대 파열. 10월 바르셀로나전, 장기 결장</td>
+                  <td data-label="확인 시각">구단 공식 발표</td>
+                </tr>
+                <tr>
+                  <td data-label="팀">PSG</td>
+                  <td data-label="선수">복귀 — 우스만 뎀벨레, 누누 멘데스, 마르키뉴스</td>
+                  <td data-label="사유">부상 복귀, 명단 포함</td>
+                  <td data-label="확인 시각">감독 사전 기자회견 · 11/24</td>
+                </tr>
+                <tr>
+                  <td data-label="팀">로마</td>
+                  <td data-label="선수">로렌초 펠레그리니 · 렌쉬</td>
+                  <td data-label="사유">부상, 원정 명단 제외</td>
+                  <td data-label="확인 시각">현지 보도 · 11/24</td>
+                </tr>
+                <tr>
+                  <td data-label="팀">로마</td>
+                  <td data-label="선수">복귀 — 스비라르, 만치니, 코네, 디발라</td>
+                  <td data-label="사유">부상·컨디션 회복, 출전 가능</td>
+                  <td data-label="확인 시각">현지 보도 · 11/24</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4>최근 흐름</h4>
+          <ul>
+            <li><b>PSG</b> — 공식전 12연승. 리그 페이즈 4경기 전승, 4경기 20득점으로 선두.</li>
+            <li><b>로마</b> — 세리에A 2위. 직전 리그 경기 파르마 원정 5-1, 말렌 혼자 4골.</li>
+            <li><b>공통 변수</b> — PSG는 측면 두 자리가 동시에 빈 첫 경기, 로마는 리그 페이즈 하위권(경기 전 승점 4)에서 반등이 필요한 위치.</li>
+          </ul>
+
+          <h4>전술 매치업</h4>
+          <ul>
+            <li>PSG는 4-3-3에서 양 풀백(하키미·멘데스)이 한 칸 올라서고, 중원 세 명이 폭을 만듭니다. 이번에는 측면 두 자리에 아클리우시·페란·마율루가 들어가 <b>1대1 돌파보다 조합</b>으로 풀어야 합니다.</li>
+            <li>로마는 백3(만치니·은디카·에르모소)로 수비 폭을 잡고, 윙백 뒤 공간에서 소울레·모라가 컷백을 만듭니다.</li>
+            <li>PSG의 위험은 점유가 아니라 <b>전환</b>입니다. 로마가 공을 뺏은 직후 첫 패스의 방향이 경기의 방향을 정합니다.</li>
+            <li>로마의 변수는 로테이션 폭입니다. 직전 리그에서 4골을 넣은 말렌을 벤치에 둘 가능성이 남아 있었습니다.</li>
+          </ul>
+
+          <h4>핵심 관측 포인트</h4>
+          <ul>
+            <li><b>①</b> 로마가 먼저 득점하면 PSG의 점유율은 우위 지표가 아니게 됩니다. 선제 실점 이후 첫 15분의 대응을 봐야 합니다.</li>
+            <li><b>②</b> PSG의 코너 수비. 자바르니·파초의 대인 마크와 골키퍼 사프노프의 위치 판단.</li>
+            <li><b>③</b> 로마의 교체 카드 투입 시점. 말렌·디발라를 언제 넣는지가 후반 30분을 바꿉니다.</li>
+          </ul>
+
+          <div class="thinking">
+            <span>이 경기를 한 줄로</span>
+            측면 두 자리가 빈 팀은 점유로 이기고, 원정에서 실점이 늘어난 팀은 한 번의 전환으로 이깁니다. 이 경기는 그 두 문장이 동시에 성립하는지 보는 경기입니다.
+          </div>
+
+          <p class="src">미확인 — 공식 선발 명단(발행 시점 미발표), 로마의 최종 백3 구성. 출처 — 구단 공식 발표·팀뉴스, 감독 기자회견, 리그·대회 공식 기록, 현지 보도.</p>
+        </div>
+
+        <div class="part morning">
+          <p class="part-label">다음 날 아침 복기 · 08:30</p>
+          <div class="score"><b>2 – 2</b><span>전반 1 – 1</span></div>
+          <p class="goals">
+            <span>5′ 에르모소 (도움 소울레)</span>
+            <span>31′ 자바르니 (코너)</span>
+            <span>62′ 뎀벨레 (PK)</span>
+            <span>78′ 말렌 (PK)</span>
+          </p>
+          <dl class="kv">
+            <div><dt>점유</dt><dd>66 – 34</dd></div>
+            <div><dt>슈팅 / 유효</dt><dd>15 – 13 / 4 – 4</dd></div>
+            <div><dt>큰 기회</dt><dd>4 – 6</dd></div>
+            <div><dt>xG</dt><dd>1.73 – 2.65 <span class="mut">(집계 3곳 1.70~1.78 / 2.39~2.69)</span></dd></div>
+          </dl>
+          <h4>관측 포인트 대조</h4>
+          <ul>
+            <li><b>① 들어맞음</b> — 로마가 5분 만에 선제 득점했습니다. 이후 PSG는 26분이 지나서야 코너로 동점을 만들었습니다. 점유 66%가 기회 우위로 이어지지 않았습니다.</li>
+            <li><b>② 절반</b> — PSG는 코너에서 동점을 만들었지만, 같은 코너 수비에서 은디카의 헤더를 놓쳤습니다(40′). 우리는 공격 쪽 코너만 보고 수비 쪽은 적지 않았습니다.</li>
+            <li><b>③ 들어맞음</b> — 말렌은 교체로 들어와 78′ 페널티킥을 넣었습니다. 다만 '선발 여부'를 변수로만 적고 '교체가 승점을 만든다'는 쪽으로 밀지 못했습니다.</li>
+          </ul>
+          <h4>놓친 것</h4>
+          <p>슈팅 수는 15 대 13으로 비슷했지만, 큰 기회는 4 대 6으로 로마가 앞섰습니다. 슈팅 숫자만 보면 균형, 기회의 질로 보면 원정팀 우위였습니다. 다음 브리핑부터는 슈팅 수 옆에 큰 기회 수를 고정 열로 넣습니다.</p>
+          <p class="src">결과·기록 출처 — 대회 공식 기록, 구단 공식 리포트. xG는 집계처별 편차가 있어 범위로 표기했습니다.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- REPORT 2 -->
+    <article class="report" id="report-2">
+      <div class="rep-head">
+        <div class="rep-top">
+          <span class="rep-comp">프리미어리그 · 12라운드</span>
+          <span class="grade g-red"><i aria-hidden="true"></i>경보 등급 · 적색</span>
+        </div>
+        <h3>아스널 <span class="vs">VS</span> 맨체스터 시티</h3>
+        <div class="rep-meta">
+          <span>2026-11-30 01:30 KST</span>
+          <span>에미레이츠 스타디움 (런던)</span>
+          <span>발행 2026-11-29 19:30</span>
+        </div>
+        <p class="rep-sum">1위와 2위, 승점 6 차. 홈 무패인 아스널의 중원 한 자리가 당일 비었고, 최근 4경기 무승인 시티가 그 빈 곳을 향해 옵니다.</p>
+      </div>
+
+      <div class="rep-body">
+        <div class="part">
+          <p class="part-label">경기 전 확인된 것</p>
+
+          <h4>결장 · 불투명</h4>
+          <div class="table-wrap" style="margin-top:12px">
+            <table>
+              <thead>
+                <tr><th scope="col">팀</th><th scope="col">선수</th><th scope="col">사유</th><th scope="col">확인 시각</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-label="팀">아스널</td>
+                  <td data-label="선수"><strong>데클란 라이스</strong></td>
+                  <td data-label="사유">허벅지 타박(dead leg). 주중 도르트문트전(11/24) 후유증, 명단 제외</td>
+                  <td data-label="확인 시각">구단 팀뉴스 · 11/29 경기 전</td>
+                </tr>
+                <tr>
+                  <td data-label="팀">아스널</td>
+                  <td data-label="선수">부카요 사카</td>
+                  <td data-label="사유">허벅지 부상, 12월 중순 복귀 전망</td>
+                  <td data-label="확인 시각">구단 팀뉴스 · 11/28</td>
+                </tr>
+                <tr>
+                  <td data-label="팀">아스널</td>
+                  <td data-label="선수">마르틴 주비멘디</td>
+                  <td data-label="사유">햄스트링 부상, 12월 중순 복귀 전망</td>
+                  <td data-label="확인 시각">구단 팀뉴스 · 11/28</td>
+                </tr>
+                <tr>
+                  <td data-label="팀">아스널</td>
+                  <td data-label="선수">다비드 라야</td>
+                  <td data-label="사유">어깨 부상 — 출전 불투명에서 당일 선발 복귀</td>
+                  <td data-label="확인 시각">구단 팀뉴스 · 11/29</td>
+                </tr>
+                <tr>
+                  <td data-label="팀">시티</td>
+                  <td data-label="선수">라얀 셰르키</td>
+                  <td data-label="사유">경기 명단 제외 — 감독 판단</td>
+                  <td data-label="확인 시각">구단 팀뉴스 · 11/29</td>
+                </tr>
+                <tr>
+                  <td data-label="팀">시티</td>
+                  <td data-label="선수">안투안 세메뉴</td>
+                  <td data-label="사유">무릎 부상, 복귀 임박하나 이 경기는 불가</td>
+                  <td data-label="확인 시각">구단 팀뉴스 · 11/28</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4>최근 흐름</h4>
+          <ul>
+            <li><b>아스널</b> — 최근 5경기 3승 2무. 프리미어리그 홈 8연속 승, 합계 15-2. 홈 전승.</li>
+            <li><b>시티</b> — 최근 5경기 1승 2무 2패, 최근 4경기 무승. 리그 평균 점유 65%로 최다.</li>
+            <li><b>구도</b> — 아스널 1위(승점 28)와 시티 2위(승점 22)의 6점 차. 아스널이 이기면 9점 차.</li>
+          </ul>
+
+          <h4>전술 매치업</h4>
+          <ul>
+            <li>시티는 4-2-3-1로 시작해 점유 시 좌측백이 높이 올라가 <b>3-2-4-1</b>로 변형됩니다. 중앙을 통과해 측면 1대1을 만드는 구조입니다.</li>
+            <li>아스널의 무기는 압박 강도입니다. 시티가 90분당 약 5km를 덜 뛰는 팀이라, 전방에서 템포를 올리면 후방 빌드업 시간이 줄어듭니다.</li>
+            <li>시티의 중원 축은 안데르손·부아디 조합이 유력했습니다. 셰르키가 빠지면서 중원 선택지가 하나 줄었습니다.</li>
+            <li>아스널은 라이스 대신 메리노·기마랑이스 조합. 전진 패스는 늘지만 <b>전환 수비 첫 발</b>이 느려질 수 있습니다.</li>
+          </ul>
+
+          <h4>핵심 관측 포인트</h4>
+          <ul>
+            <li><b>①</b> 라이스가 빠진 아스널 중원의 전환 수비. 시티가 중앙을 통과할 때 첫 압박이 늦으면 수비 라인 뒤가 열립니다.</li>
+            <li><b>②</b> 시티의 세트피스 수비. 골키퍼의 위치 선정과 대인 마크 — 최근 들어 지적이 반복된 지점입니다.</li>
+            <li><b>③</b> 후반 20분 이후 교체 카드. 아스널은 죄케레스·에제, 시티는 포든·알랑이 대기합니다.</li>
+          </ul>
+
+          <div class="thinking">
+            <span>이 경기를 한 줄로</span>
+            아스널의 홈 8연승은 압박에서 나왔고, 시티의 최근 부진은 중원 통과에서 막힌 데서 나왔습니다. 라이스가 빠진 날, 그 두 문장이 뒤집히는지 보는 경기입니다.
+          </div>
+
+          <p class="src">미확인 — 공식 선발 명단(발행 시점 미발표), 라야의 출전 여부. 출처 — 구단 팀뉴스·공식 프리뷰, 감독 기자회견, 리그 공식 기록.</p>
+        </div>
+
+        <div class="part morning">
+          <p class="part-label">다음 날 아침 복기 · 08:30</p>
+          <div class="score"><b>2 – 2</b><span>전반 1 – 1</span></div>
+          <p class="goals">
+            <span>34′ 홀란드 (도움 그바르디올)</span>
+            <span>40′ 하베르츠 (도움 메리노)</span>
+            <span>48′ 엔소 페르난데스 (도움 부아디)</span>
+            <span>83′ 팀버</span>
+          </p>
+          <dl class="kv">
+            <div><dt>점유</dt><dd>56 – 44</dd></div>
+            <div><dt>슈팅 / 유효</dt><dd>13 – 15 / 5 – 5</dd></div>
+            <div><dt>큰 기회 (만든 / 놓친)</dt><dd>6 – 1 / 4 – 0</dd></div>
+            <div><dt>xG</dt><dd>1.95 – 1.04 <span class="mut">(집계 3곳 1.93~1.97 / 1.04~1.13)</span></dd></div>
+          </dl>
+          <h4>관측 포인트 대조</h4>
+          <ul>
+            <li><b>① 들어맞음</b> — 중원에서 두 번 뚫렸습니다. 48′ 부아디가 자기 진영에서 드리블로 올라와 엔소의 침투 패스를 열었고, 그 한 번이 역전골이 됐습니다.</li>
+            <li><b>② 들어맞음</b> — 시티는 코너에서 실점했습니다(83′). 코너 6 대 3, 아스널의 세트피스 압박이 그대로 결과로 이어졌습니다.</li>
+            <li><b>③ 절반</b> — 죄케레스 투입 후 헤더가 포스트를 맞았습니다. 카드 자체는 유효했지만 득점으로 연결되지 않았습니다.</li>
+          </ul>
+          <h4>놓친 것</h4>
+          <p>아스널은 큰 기회를 6개 만들고 4개를 놓쳤습니다. '홈 8연승 15-2'의 마무리 효율이 이 경기에서는 재현되지 않았는데, 우리는 마무리를 변수로 적지 않았습니다. 또 하나 — 10분 하베르츠의 골이 오프사이드로 무효가 되고, 막판 핸드볼 장면은 페널티로 인정되지 않았습니다. 판정 변동은 브리핑 항목에 없었습니다.</p>
+          <p class="src">결과·기록 출처 — 리그 공식 기록, 구단 공식 리포트.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- REPORT 3 -->
+    <article class="report" id="report-3">
+      <div class="rep-head">
+        <div class="rep-top">
+          <span class="rep-comp">분데스리가 · 11라운드</span>
+          <span class="grade g-red"><i aria-hidden="true"></i>경보 등급 · 적색</span>
+        </div>
+        <h3>보루시아 도르트문트 <span class="vs">VS</span> 바이어 레버쿠젠</h3>
+        <div class="rep-meta">
+          <span>2026-11-30 03:30 KST</span>
+          <span>지그날 이두나 파르크 (도르트문트)</span>
+          <span>발행 2026-11-29 19:30</span>
+        </div>
+        <p class="rep-sum">1위와 5위, 승점 5 차. 무패로 달리는 도르트문트 홈에, 연속 무실점 승리를 챙긴 레버쿠젠이 옵니다. 이 경기는 중원과 세트피스에서 갈립니다.</p>
+      </div>
+
+      <div class="rep-body">
+        <div class="part">
+          <p class="part-label">경기 전 확인된 것</p>
+
+          <h4>결장 · 불투명</h4>
+          <div class="table-wrap" style="margin-top:12px">
+            <table>
+              <thead>
+                <tr><th scope="col">팀</th><th scope="col">선수</th><th scope="col">사유</th><th scope="col">확인 시각</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-label="팀">도르트문트</td>
+                  <td data-label="선수">에므레 잔</td>
+                  <td data-label="사유">무릎 부상</td>
+                  <td data-label="확인 시각">구단·리그 공식 팀뉴스 · 11/29</td>
+                </tr>
+                <tr>
+                  <td data-label="팀">도르트문트</td>
+                  <td data-label="선수">사무엘레 이나시우 · 야니스 콘스탄텔리아스</td>
+                  <td data-label="사유">무릎 부상</td>
+                  <td data-label="확인 시각">구단·리그 공식 팀뉴스 · 11/29</td>
+                </tr>
+                <tr>
+                  <td data-label="팀">도르트문트</td>
+                  <td data-label="선수">유스틴 레르마</td>
+                  <td data-label="사유">근육 부상</td>
+                  <td data-label="확인 시각">구단·리그 공식 팀뉴스 · 11/29</td>
+                </tr>
+                <tr>
+                  <td data-label="팀">도르트문트</td>
+                  <td data-label="선수">세루 기라시</td>
+                  <td data-label="사유">부상 복귀 — 아스널전 교체 출전 후 선발 복귀</td>
+                  <td data-label="확인 시각">리그 공식 팀뉴스 · 11/29</td>
+                </tr>
+                <tr>
+                  <td data-label="팀">레버쿠젠</td>
+                  <td data-label="선수">케네트 아이히호른 · 마르탱 테리에</td>
+                  <td data-label="사유">경기 감각 부족 / 근육 부상</td>
+                  <td data-label="확인 시각">리그 공식 팀뉴스 · 11/29</td>
+                </tr>
+                <tr>
+                  <td data-label="팀">레버쿠젠</td>
+                  <td data-label="선수">루카스 바스케스</td>
+                  <td data-label="사유">불편함 — 출전 불투명</td>
+                  <td data-label="확인 시각">현지 보도 · 11/28</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4>최근 흐름</h4>
+          <ul>
+            <li><b>도르트문트</b> — 10경기 7승 3무, 승점 24로 1위. 홈 리그 5경기 3실점, 무패.</li>
+            <li><b>레버쿠젠</b> — 승점 19로 5위. 직전 두 경기 연속 무실점 승리(파더보른 4-0, 디나모 자그레브 원정 2-0).</li>
+            <li><b>개인 지표</b> — 시크는 리그 10경기 9골. 텔라는 직전 리그에서 두 도움을 4분 사이에 기록했습니다.</li>
+          </ul>
+
+          <h4>전술 매치업</h4>
+          <ul>
+            <li>도르트문트는 기라시 원톱에 중원 5명을 두는 4-5-1. 카레차스·베이어가 측면으로 벌어지고, 은메차가 뒷공간 침투를 맡습니다.</li>
+            <li>레버쿠젠은 4-2-3-1. 시크 앞에 마자·텔라·모레이라가 서고, 좌우 풀백이 폭을 만듭니다. 크로스보다 <b>컷백과 세컨드볼</b>로 시크를 찾습니다.</li>
+            <li>도르트문트는 중원 두 자리(잔·레르마)가 비었습니다. 베어르만·벨링엄·은메차 조합으로 90분을 버틸 수 있는지가 변수입니다.</li>
+            <li>세트피스 — 레버쿠젠의 코너 킥커(가르시아)의 위치와 도르트문트의 대인 마크가 이 경기의 숨은 축입니다.</li>
+          </ul>
+
+          <h4>핵심 관측 포인트</h4>
+          <ul>
+            <li><b>①</b> 시크의 위치 선정 대 도르트문트 수비 라인. 라인이 높으면 시크의 첫 터치가 곧 슈팅이 됩니다.</li>
+            <li><b>②</b> 텔라 대 도르트문트 좌측면의 1대1. 텔라의 빠른 판단이 이 경기의 첫 경고음이 될 수 있습니다.</li>
+            <li><b>③</b> 세트피스. 레버쿠젠이 코너에서 만드는 헤더 기회를 도르트문트가 어떻게 처리하는지.</li>
+            <li><b>④</b> 후반 60분 이후 중원 체력. 도르트문트의 결장 2명이 교체 카드에서 드러나는 구간입니다.</li>
+          </ul>
+
+          <div class="thinking">
+            <span>이 경기를 한 줄로</span>
+            무패의 팀은 수비에서 무패이고, 도전하는 팀은 최근 두 경기 무실점입니다. 두 팀이 같은 것을 잘할 때, 이 경기는 세트피스 한 번으로 갈릴 수 있습니다.
+          </div>
+
+          <p class="src">미확인 — 공식 선발 명단(발행 시점 미발표), 바스케스 출전 여부. 출처 — 구단·리그 공식 팀뉴스, 현지 보도, 리그 공식 기록.</p>
+        </div>
+
+        <div class="part morning">
+          <p class="part-label">다음 날 아침 복기 · 08:30</p>
+          <div class="score"><b>1 – 2</b><span>전반 1 – 0</span></div>
+          <p class="goals">
+            <span>8′ 은메차</span>
+            <span>69′ 시크 (도움 가르시아, 코너)</span>
+            <span>80′ 에키 페르난데스</span>
+          </p>
+          <dl class="kv">
+            <div><dt>점유</dt><dd>48 – 52</dd></div>
+            <div><dt>슈팅 / 유효</dt><dd>13 – 25 / 4 – 7</dd></div>
+            <div><dt>코너</dt><dd>2 – 5</dd></div>
+            <div><dt>xG</dt><dd>1.04 – 2.71 <span class="mut">(집계 4곳 1.00~1.28 / 2.48~2.89)</span></dd></div>
+          </dl>
+          <h4>관측 포인트 대조</h4>
+          <ul>
+            <li><b>③ 들어맞음</b> — 동점골이 코너에서 나왔습니다. 시크가 가르시아의 코너를 헤더로 마무리했습니다. 세트피스를 축으로 지목한 판단이 가장 먼저 맞았습니다.</li>
+            <li><b>① 부분</b> — 시크는 오픈플레이가 아니라 세트피스에서 결정했습니다. '수비 라인 뒤 공간'이라는 관점은 방향은 맞았지만 경로가 달랐습니다.</li>
+            <li><b>④ 들어맞음</b> — 후반 69분과 80분, 도르트문트가 연속 실점했습니다. 교체 카드를 쓰고도 중원 흐름을 되돌리지 못했습니다.</li>
+            <li><b>② 빗나감</b> — 텔라는 결정적 장면을 만들지 못했습니다. 반대편 모레이라와 교체로 들어온 디아비가 더 위협적이었습니다.</li>
+          </ul>
+          <h4>놓친 것</h4>
+          <p>레버쿠젠의 슈팅 25개, xG 2.5 이상이라는 양을 예상하지 못했습니다. 브리핑은 '중원에서 갈린다'까지만 적었고, 원정팀이 이 정도로 많이 때릴 것이라고는 쓰지 않았습니다. 집계처 편차가 0.4 이상 벌어진 경기이기도 해서, 다음 주부터는 슈팅 수와 함께 <b>슈팅 위치 분포</b>를 고정 항목으로 넣습니다.</p>
+          <p class="src">결과·기록 출처 — 리그 공식 기록(슈팅·점유·코너), 구단 공식 리포트. xG는 집계처 4곳의 범위입니다.</p>
+        </div>
+      </div>
+    </article>
+
+    <p class="note">샘플은 형식을 보여주기 위한 재구성입니다. 실제 발행분에는 경기마다 출처 링크와 확인 시각이 표 아래에 함께 실립니다.</p>
+  </div>
+</section>
+
+<section id="principles" aria-labelledby="principles-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">04</span>
+      <div>
+        <h2 id="principles-title">데이터 원칙</h2>
+        <p class="sec-sub">정보가 틀리는 방식은 대개 정해져 있습니다. 출처를 섞고, 시각을 지우고, 모르는 것을 추정으로 채우는 것. 제로아워는 그 세 가지를 하지 않습니다.</p>
+      </div>
+    </div>
+
+    <div class="principles">
+      <article>
+        <h3>출처는 3단으로 대조합니다</h3>
+        <p>구단 공식 발표 → 리그·대회 공식 기록 → 현지 보도. 셋이 다르면 공식이 이깁니다. 공식이 없으면 '미확인'으로 남기고, 보도만 있을 때는 보도임을 밝힙니다.</p>
+      </article>
+      <article>
+        <h3>모든 수치에 확인 시각</h3>
+        <p>'최근 5경기'도 언제 센 것인지에 따라 달라집니다. 확인 시각이 없는 값은 싣지 않습니다. 발행 시각과 수집 시각의 간격도 함께 적습니다.</p>
+      </article>
+      <article>
+        <h3>xG는 범위로 적습니다</h3>
+        <p>집계처마다 슈팅 위치와 모델이 달라 같은 경기도 0.3 이상 벌어집니다. 기준 집계처 하나와 다른 집계처의 범위를 같이 적고, 차이가 큰 경기는 그 이유를 메모합니다.</p>
+      </article>
+      <article>
+        <h3>틀린 판정을 먼저 씁니다</h3>
+        <p>아침 리캡과 주간 성적표에서 맞은 것보다 틀린 것을 먼저 씁니다. 성적표는 무료로 공개합니다. 숨기면 다음 판단도 믿을 수 없기 때문입니다.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="closing" class="closing" aria-labelledby="closing-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-num">05</span>
+      <div>
+        <h2 id="closing-title">제로아워는 네이버 프리미엄콘텐츠에서 연재합니다</h2>
+        <p class="sec-sub">킥오프 전에 확인할 것을 확인하고, 끝난 뒤에는 틀린 것을 먼저 말하는 채널. 그 두 가지만 지키겠습니다.</p>
+      </div>
+    </div>
+    <div class="facts">
+      <span>채널명 <b>제로아워 (Zero Hour)</b></span>
+      <span>연재 <b>주말 19:30 · 평일 20:30 KST</b></span>
+      <span>성적표 <b>매주 월 10:30 무료</b></span>
+      <span>아침 리캡 <b>매일 08:30</b></span>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fbrand">
+      <svg viewBox="0 0 64 64" width="22" height="22" aria-hidden="true">
+        <circle cx="32" cy="32" r="22" fill="none" stroke="#F5F2EB" stroke-width="2" opacity=".4"/>
+        <path d="M32 32V12" stroke="#C8A253" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M32 32l-9 5" stroke="#F5F2EB" stroke-width="3.4" stroke-linecap="round"/>
+        <circle cx="32" cy="12" r="3.2" fill="#D2483F"/>
+      </svg>
+      <b>ZERO HOUR</b>
+      <span>European Football Data Research</span>
+    </div>
+    <p class="disclaimer">본 콘텐츠는 공개 데이터와 현지 공개 뉴스에 기반한 정보 분석물이며, 특정 결과나 수익을 보장하지 않습니다. 최종 판단과 책임은 이용자 본인에게 있습니다.</p>
+    <p>© 2026 Zero Hour. 이 페이지는 채널 소개용 포트폴리오입니다. 무단 전재를 금합니다. · 최종 갱신 2026-12-02</p>
+  </div>
+</footer>
+</body>
+</html>
