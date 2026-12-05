@@ -16,6 +16,12 @@
 4. 틀린 판정은 다음 글에서 먼저 씁니다. 성적표는 무료로 공개합니다.
 5. 결과 예상, 특정 선택의 권유, 경기 중 실시간 중계는 다루지 않습니다.
 
+## 다음 단계
+
+지금은 수작업으로 모으는 경기 전 공개 데이터를, Grok API로 수집·표준화·대조까지 자동화하는 파이프라인으로 확장하고 있습니다.
+
+We are expanding from manually collected pre-match public data into a pipeline that automates collection, standardization, and cross-checking with the Grok API.
+
 ## 로컬 확인
 
 ```bash
